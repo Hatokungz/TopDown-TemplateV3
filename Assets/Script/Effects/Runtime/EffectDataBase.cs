@@ -18,23 +18,26 @@ public class EffectDataBase : MonoBehaviour
     private List<string> EffectIds = new();
 
     public static EffectDataBase Instance { get; private set; }
-    internal Dictionary<string, EffectDefinition> DataBase => dataBase;
+    internal IReadOnlyDictionary<string, EffectDefinition> DataBase => dataBase;
     internal List<Effect> EffectPool => effectPool;
 
     private void Awake()
     {
-        InitializeSelf();
+        if (!InitializeSelf())
+            return;
+
         InitializeEffectDefinition();
     }
 
-    private void InitializeSelf()
+    private bool InitializeSelf()
     {
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
-            return;
+            return false;
         }
         Instance = this;
+        return true;
     }
 
     private void InitializeEffectDefinition()
@@ -87,26 +90,33 @@ public class EffectDataBase : MonoBehaviour
 
     private bool TryRegisterEffectDefinition(XElement effect)
     {
-        string definitionId = (string)effect.Attribute("id");
+        string definitionId = ((string)effect.Attribute("id"))?.Trim();
 
         if (!ValidateDefinitionId(definitionId))
             return false;
 
-        string valueText = (string)effect.Element("value");
-        string durationText = (string)effect.Element("duration");
-        string stackText = (string)effect.Element("stack");
-        string priorityText = (string)effect.Element("effectPriority");
+        XElement modifier = effect.Element("modifier");
+
+        string effectTypeText = ((string)effect.Attribute("type"))?.Trim();
+        string priorityText = ((string)effect.Attribute("priority"))?.Trim();
+
+        string affectedStatText = ((string)modifier.Attribute("stat"))?.Trim();
+        string modifierTypeText = ((string)modifier.Attribute("type"))?.Trim();
+        string valueText = ((string)modifier.Attribute("value"))?.Trim();
+
+        string durationText = ((string)effect.Element("duration"))?.Trim();
+        string stackText = ((string)effect.Element("stack").Attribute("max"))?.Trim();
 
         if (
             !EffectIds.Contains(definitionId) ||
 
-            !Enum.TryParse((string)effect.Element("effectType"), true, out EffectType effectType) ||
+            !Enum.TryParse(effectTypeText, true, out EffectType effectType) ||
             !Enum.IsDefined(typeof(EffectType), effectType) ||
 
-            !Enum.TryParse((string)effect.Element("affectedStat"), true, out AffectedStat affectedStat) ||
+            !Enum.TryParse(affectedStatText, true, out AffectedStat affectedStat) ||
             !Enum.IsDefined(typeof(AffectedStat), affectedStat) ||
 
-            !Enum.TryParse((string)effect.Element("modifierType"), true, out ModifierType modifierType) ||
+            !Enum.TryParse(modifierTypeText, true, out ModifierType modifierType) ||
             !Enum.IsDefined(typeof(ModifierType), modifierType) ||
 
             !float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) ||
@@ -145,8 +155,6 @@ public class EffectDataBase : MonoBehaviour
 
     private bool ValidateDefinitionId(string definitionId)
     {
-        definitionId = definitionId?.Trim();
-
         if (string.IsNullOrEmpty(definitionId))
         {
             Log.Error(this, "Effect definition has missing or empty.");

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class EffectManagerComponent : BaseBehaviour
@@ -9,14 +8,19 @@ public class EffectManagerComponent : BaseBehaviour
 
     private readonly Dictionary<int, Effect> activeEffects = new();
     private readonly List<Effect> orderedEffects = new();
+    private readonly List<int> expiredEffects = new();
 
 
-    public Dictionary<int, Effect> ActiveEffects => activeEffects;
 
-    protected override void Awake()
+    public IReadOnlyDictionary<int, Effect> ActiveEffects => activeEffects;
+
+    private void Start()
     {
-        base.Awake();
-        effectDataBase = FindAnyObjectByType<EffectDataBase>();
+        effectDataBase = EffectDataBase.Instance;
+        if (effectDataBase == null)
+        {
+            Log.Error(this, $"{nameof(EffectDataBase)} is not presented.");
+        }
     }
 
     private void Update()
@@ -67,7 +71,7 @@ public class EffectManagerComponent : BaseBehaviour
         if (activeEffects.Count == 0)
             return;
 
-        List<int> expiredEffects = new();
+        expiredEffects.Clear();
 
         foreach ((int id, Effect effect) in activeEffects)
         {
@@ -90,7 +94,11 @@ public class EffectManagerComponent : BaseBehaviour
 
     private void ReleaseEffect(int id)
     {
-        Effect effect = activeEffects[id];
+        if (!activeEffects.TryGetValue(id, out Effect effect))
+        {
+            return;
+        }
+
         effect.RefreshDuration();
         effectDataBase.EffectPool.Add(effect);
         activeEffects.Remove(id);
@@ -107,18 +115,17 @@ public class EffectManagerComponent : BaseBehaviour
 
     private void ReleaseOverloadEffect(Effect effect)
     {
-        List<Effect> effects = orderedEffects.FindAll(
-            _effect => _effect.DefinitionId == effect.DefinitionId
-        );
-
-        if (effects.Count <= effect.Stack)
+        int effectCount = 0;
+        for (int i = orderedEffects.Count - 1; i >= 0; i--)
         {
-            return;
-        }
+            if (orderedEffects[i].DefinitionId != effect.DefinitionId)
+                continue;
 
-        foreach (Effect _effect in effects)
-        {
-            ReleaseEffect(_effect.Id);
+            effectCount += 1;
+            if (effectCount > effect.Stack)
+            {
+                ReleaseEffect(orderedEffects[i].Id);
+            }
         }
     }
 

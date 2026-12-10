@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <effects>
 
-    <effect id="combat_movement_penalty">
-        <effectType>Debuff</effectType>
-        <affectedStat>MovementSpeed</affectedStat>
-        <modifierType>Cap</modifierType>
-        <value>0.1</value>
+    <effect id="combat_movement_penalty"
+        type="State"
+        priority="0">
+
+        <modifier stat="MovementSpeed"
+            type="Cap"
+            value="0.1" />
+
         <duration>0</duration>
-        <stack>1</stack>
-        <effectPriority>0</effectPriority>
+
+        <stack max="1" />
     </effect>
 
-    <effect id="speed_up">
-        <effectType>Buff</effectType>
-        <affectedStat>MovementSpeed</affectedStat>
-        <modifierType>Multiplier</modifierType>
-        <value>0.2</value>
+    <effect id="speed_up"
+        type="Buff"
+        priority="0">
+
+        <modifier stat="MovementSpeed"
+            type="Multiplier"
+            value="0.2" />
+
         <duration>4</duration>
-        <stack>3</stack>
-        <effectPriority>0</effectPriority>
+
+        <stack max="3" />
     </effect>
 
 </effects>
