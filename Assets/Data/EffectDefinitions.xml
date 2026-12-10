@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<effects>
+
+    <effect id="combat_movement_penalty">
+        <effectType>Debuff</effectType>
+        <affectedStat>MovementSpeed</affectedStat>
+        <modifierType>Cap</modifierType>
+        <value>0.1</value>
+        <duration>-1</duration>
+        <effectPriority>0</effectPriority>
+    </effect>
+
+</effects>
