@@ -7,9 +7,11 @@ public class EffectManagerComponent : BaseBehaviour
     [Header("References")]
     [SerializeField] private EffectDataBase effectDataBase;
 
-    [SerializeField] private Dictionary<string, Effect> activeEffects = new();
+    private readonly Dictionary<int, Effect> activeEffects = new();
+    private readonly List<Effect> orderedEffects = new();
 
-    public Dictionary<string, Effect> ActiveEffects => activeEffects;
+
+    public Dictionary<int, Effect> ActiveEffects => activeEffects;
 
     protected override void Awake()
     {
@@ -22,18 +24,17 @@ public class EffectManagerComponent : BaseBehaviour
         ProcessEffectDuration();
     }
 
-    public void AddEffect(string definitionId)
+    public void ApplyEffect(string definitionId)
     {
 
         if (TryGetEffect(definitionId, out Effect reuseEffect))
         {
-            activeEffects.Add(definitionId, reuseEffect);
+            AddEffect(reuseEffect);
             return;
-
         }
         else if (TryCreateEffect(definitionId, out Effect createdEffect))
         {
-            activeEffects.Add(definitionId, createdEffect);
+            AddEffect(createdEffect);
             return;
         }
 
@@ -45,9 +46,20 @@ public class EffectManagerComponent : BaseBehaviour
 
     }
 
-    public void RemoveEffect(string definition)
+    public void RemoveEffect(string definitionId)
     {
-        ReleaseEffect(definition);
+
+        for (int i = 0; i < orderedEffects.Count; i++)
+        {
+
+            if (orderedEffects[i].DefinitionId == definitionId)
+            {
+                ReleaseEffect(orderedEffects[i].Id);
+                break;
+            }
+
+        }
+
     }
 
     private void ProcessEffectDuration()
@@ -55,38 +67,64 @@ public class EffectManagerComponent : BaseBehaviour
         if (activeEffects.Count == 0)
             return;
 
-        List<string> expiredEffects = new();
+        List<int> expiredEffects = new();
 
-        foreach ((string defId, Effect effect) in activeEffects)
+        foreach ((int id, Effect effect) in activeEffects)
         {
 
             if (!effect.TryTick(Time.deltaTime))
             {
-                expiredEffects.Add(defId);
+                expiredEffects.Add(id);
             }
 
         }
 
-        foreach (string defId in expiredEffects)
+        foreach (int id in expiredEffects)
         {
 
-            ReleaseEffect(defId);
+            ReleaseEffect(id);
 
         }
 
     }
 
-    private void ReleaseEffect(string definitionId)
+    private void ReleaseEffect(int id)
     {
-        Effect effect = activeEffects[definitionId];
+        Effect effect = activeEffects[id];
         effect.RefreshDuration();
         effectDataBase.EffectPool.Add(effect);
-        activeEffects.Remove(definitionId);
+        activeEffects.Remove(id);
+        orderedEffects.RemoveAll(_effect => _effect.Id == id);
+    }
+
+    private void AddEffect(Effect effect)
+    {
+        activeEffects.Add(effect.Id, effect);
+        orderedEffects.Add(effect);
+
+        ReleaseOverloadEffect(effect);
+    }
+
+    private void ReleaseOverloadEffect(Effect effect)
+    {
+        List<Effect> effects = orderedEffects.FindAll(
+            _effect => _effect.DefinitionId == effect.DefinitionId
+        );
+
+        if (effects.Count <= effect.Stack)
+        {
+            return;
+        }
+
+        foreach (Effect _effect in effects)
+        {
+            ReleaseEffect(_effect.Id);
+        }
     }
 
     private bool TryGetEffect(string definitionId, out Effect effect)
     {
-        effect = effectDataBase.EffectPool.FirstOrDefault(
+        effect = effectDataBase.EffectPool.Find(
             effect => effect.DefinitionId == definitionId
         );
 

@@ -9,5 +9,6 @@ public struct EffectDefinition
     public ModifierType modifierType;
     public float value;
     public float duration;
+    public int stack;
     public int effectPriority;
 }

@@ -15,8 +15,9 @@ public class EffectDataBase : MonoBehaviour
     [SerializeField] private Dictionary<string, EffectDefinition> dataBase = new();
     [SerializeField] private List<Effect> effectPool = new();
 
+    private List<string> EffectIds = new();
+
     public static EffectDataBase Instance { get; private set; }
-    public List<string> EffectIds { get; private set; } = new();
     internal Dictionary<string, EffectDefinition> DataBase => dataBase;
     internal List<Effect> EffectPool => effectPool;
 
@@ -93,6 +94,7 @@ public class EffectDataBase : MonoBehaviour
 
         string valueText = (string)effect.Element("value");
         string durationText = (string)effect.Element("duration");
+        string stackText = (string)effect.Element("stack");
         string priorityText = (string)effect.Element("effectPriority");
 
         if (
@@ -113,6 +115,8 @@ public class EffectDataBase : MonoBehaviour
             !float.TryParse(durationText, NumberStyles.Float, CultureInfo.InvariantCulture, out float duration) ||
             !float.IsFinite(duration) ||
 
+            !int.TryParse(stackText, out int stack) ||
+
             !int.TryParse(priorityText, out int effectPriority)
         )
         {
@@ -121,7 +125,7 @@ public class EffectDataBase : MonoBehaviour
             return false;
         }
 
-        if (!ValidateNumbericValue(duration, effectPriority))
+        if (!ValidateNumbericValue(duration, stack, effectPriority))
             return false;
 
         dataBase.Add(definitionId, new EffectDefinition
@@ -132,6 +136,7 @@ public class EffectDataBase : MonoBehaviour
             modifierType = modifierType,
             value = value,
             duration = duration,
+            stack = stack,
             effectPriority = effectPriority
         });
         Log.Info(this, $"Effect definition id '{definitionId}' added.");
@@ -157,11 +162,17 @@ public class EffectDataBase : MonoBehaviour
         return true;
     }
 
-    private bool ValidateNumbericValue(float duration, int effectPriority)
+    private bool ValidateNumbericValue(float duration, int stack, int effectPriority)
     {
         if (duration < 0)
         {
             Log.Warning(this, $"Invalid duration value. '{duration}'");
+            return false;
+        }
+
+        if (stack < 1)
+        {
+            Log.Warning(this, $"Invalid stack count. {stack}");
             return false;
         }
 

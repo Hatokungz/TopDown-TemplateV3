@@ -7,6 +7,7 @@
         <modifierType>Cap</modifierType>
         <value>0.1</value>
         <duration>0</duration>
+        <stack>1</stack>
         <effectPriority>0</effectPriority>
     </effect>
 
@@ -16,6 +17,7 @@
         <modifierType>Multiplier</modifierType>
         <value>0.2</value>
         <duration>4</duration>
+        <stack>3</stack>
         <effectPriority>0</effectPriority>
     </effect>
 

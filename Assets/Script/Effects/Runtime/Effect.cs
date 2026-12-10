@@ -15,6 +15,7 @@ public class Effect
     public ModifierType ModifierType { get; private set; }
     public float Value { get; private set; }
     public float Duration { get; private set; }
+    public int Stack { get; private set; }
     public int EffectPriority { get; private set; }
     public bool IsExpired => Duration > 0 && elapsedTime >= Duration;
     public bool IsInfinity => Duration == INFINITE_DURATION;
@@ -26,6 +27,7 @@ public class Effect
         ModifierType modifierType,
         float value,
         float duration,
+        int stack,
         int effectPriority
     )
     {
@@ -36,6 +38,7 @@ public class Effect
         ModifierType = modifierType;
         Value = value;
         Duration = duration;
+        Stack = stack;
         EffectPriority = effectPriority;
     }
 
@@ -48,6 +51,7 @@ public class Effect
         ModifierType = data.modifierType;
         Value = data.value;
         Duration = data.duration;
+        Stack = data.stack;
         EffectPriority = data.effectPriority;
     }
 

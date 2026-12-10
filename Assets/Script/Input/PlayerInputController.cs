@@ -44,9 +44,8 @@ public class PlayerInputController : BaseBehaviour
             case "Interact":
                 if (!context.performed)
                     return;
-                Log.Info(this, "hiii");
                 if (Entity.EffectManager != null)
-                    Entity.EffectManager.AddEffect(EffectDefinitionIds.SpeedUp);
+                    Entity.EffectManager.ApplyEffect(EffectDefinitionIds.SpeedUp);
 
                 break;
         }
