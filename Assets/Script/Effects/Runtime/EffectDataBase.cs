@@ -6,20 +6,22 @@ using System.Xml.Linq;
 using Game.Constants;
 using UnityEngine;
 
-public class EffectDataBase : BaseBehaviour
+public class EffectDataBase : MonoBehaviour
 {
 
     const string EFFECT_FILE_NAME = "EffectDefinitions.xml";
 
+    [Header("Effect Lists")]
     [SerializeField] private Dictionary<string, EffectDefinition> dataBase = new();
+    [SerializeField] private List<Effect> effectPool = new();
 
     public static EffectDataBase Instance { get; private set; }
     public List<string> EffectIds { get; private set; } = new();
     internal Dictionary<string, EffectDefinition> DataBase => dataBase;
+    internal List<Effect> EffectPool => effectPool;
 
-    protected override void Awake()
+    private void Awake()
     {
-        base.Awake();
         InitializeSelf();
         InitializeEffectDefinition();
     }
@@ -38,103 +40,138 @@ public class EffectDataBase : BaseBehaviour
     {
 
         EffectIds = EffectDefinitionIds.GetAllEffectId();
-        string filePath = GetFilePath();
 
-        try
+        if (!TryLoadFile(out XDocument document))
+            return;
+
+        XElement root = document.Root;
+        if (root == null)
         {
-            
-            XDocument document = XDocument.Load(filePath);
-
-            XElement root = document.Root;
-
-            if (root == null)
-            {
-                Log.Error(this, $"XML file '{EFFECT_FILE_NAME}' doesn't have root element.");
-                return;
-            }
-
-            foreach (XElement effect in root.Elements("effect"))
-            {
-
-                string definitionId = (string)effect.Attribute("id");
-                definitionId = definitionId?.Trim();
-
-                if (string.IsNullOrEmpty(definitionId))
-                {
-                    Log.Error(this, "Effect definition has missing or empty.");
-                    continue;
-                }
-
-                if (dataBase.ContainsKey(definitionId))
-                {
-                    Log.Warning(this, $"Duplicate definition id. '{definitionId}'");
-                    continue;
-                }
-
-                string valueText = (string)effect.Element("value");
-                string durationText = (string)effect.Element("duration");
-                string priorityText = (string)effect.Element("effectPriority");
-
-                if (
-                    !EffectIds.Contains(definitionId) ||
-
-                    !Enum.TryParse((string)effect.Element("effectType"), true, out EffectType effectType) ||
-                    !Enum.IsDefined(typeof(EffectType), effectType) ||
-
-                    !Enum.TryParse((string)effect.Element("affectedStat"), true, out AffectedStat affectedStat) ||
-                    !Enum.IsDefined(typeof(AffectedStat), affectedStat) ||
-
-                    !Enum.TryParse((string)effect.Element("modifierType"), true, out ModifierType modifierType) ||
-                    !Enum.IsDefined(typeof(ModifierType), modifierType) ||
-
-                    !float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) ||
-                    !float.IsFinite(value) ||
-
-                    !float.TryParse(durationText, NumberStyles.Float, CultureInfo.InvariantCulture, out float duration) ||
-                    !float.IsFinite(duration) ||
-
-                    !int.TryParse(priorityText, out int effectPriority)
-                )
-                {
-                    string WarningText = $"Invaild effect definition. Id: '{definitionId}'";
-                    Log.Warning(this, WarningText);
-                    continue;
-                }
-
-                if (effectPriority < 0)
-                {
-                    Log.Warning(this, $"Invalid effect priority. Effect Priority: '{effectPriority}'");
-                    continue;
-                }
-
-                dataBase.Add(definitionId, new EffectDefinition
-                {
-                    definitionId = definitionId,
-                    effectType = effectType,
-                    affectedStat = affectedStat,
-                    modifierType = modifierType,
-                    value = value,
-                    duration = duration,
-                    effectPriority = effectPriority
-                });
-                Log.Info(this, $"Effect definition id '{definitionId}' added.");
-
-            }
-        }
-        catch (Exception ex) when (
-            ex is IOException ||
-            ex is UnauthorizedAccessException ||
-            ex is System.Xml.XmlException
-        )
-        {
-            Log.Error(this, $"Failed to load effect definitions. {ex.Message}");
+            Log.Error(this, $"XML file '{EFFECT_FILE_NAME}' doesn't have root element.");
             return;
         }
 
+        foreach (XElement effect in root.Elements("effect"))
+        {
+
+            if (!TryRegisterEffectDefinition(effect))
+                continue;
+
+        }
+
+    }
+
+    private bool TryLoadFile(out XDocument document)
+    {
+        try
+        {
+            document = XDocument.Load(GetFilePath());
+            return true;
+        }
+        catch (Exception e) when (
+            e is IOException ||
+            e is UnauthorizedAccessException ||
+            e is System.Xml.XmlException
+        )
+        {
+            Log.Error(this, $"Failed to load effect definition. {e.Message}");
+            document = null;
+            return false;
+        }
     }
     private string GetFilePath()
     {
         return Path.Combine(Application.dataPath, "Data", EFFECT_FILE_NAME);
+    }
+
+    private bool TryRegisterEffectDefinition(XElement effect)
+    {
+        string definitionId = (string)effect.Attribute("id");
+
+        if (!ValidateDefinitionId(definitionId))
+            return false;
+
+        string valueText = (string)effect.Element("value");
+        string durationText = (string)effect.Element("duration");
+        string priorityText = (string)effect.Element("effectPriority");
+
+        if (
+            !EffectIds.Contains(definitionId) ||
+
+            !Enum.TryParse((string)effect.Element("effectType"), true, out EffectType effectType) ||
+            !Enum.IsDefined(typeof(EffectType), effectType) ||
+
+            !Enum.TryParse((string)effect.Element("affectedStat"), true, out AffectedStat affectedStat) ||
+            !Enum.IsDefined(typeof(AffectedStat), affectedStat) ||
+
+            !Enum.TryParse((string)effect.Element("modifierType"), true, out ModifierType modifierType) ||
+            !Enum.IsDefined(typeof(ModifierType), modifierType) ||
+
+            !float.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) ||
+            !float.IsFinite(value) ||
+
+            !float.TryParse(durationText, NumberStyles.Float, CultureInfo.InvariantCulture, out float duration) ||
+            !float.IsFinite(duration) ||
+
+            !int.TryParse(priorityText, out int effectPriority)
+        )
+        {
+            string WarningText = $"Invaild effect definition. Id: '{definitionId}'";
+            Log.Warning(this, WarningText);
+            return false;
+        }
+
+        if (!ValidateNumbericValue(duration, effectPriority))
+            return false;
+
+        dataBase.Add(definitionId, new EffectDefinition
+        {
+            definitionId = definitionId,
+            effectType = effectType,
+            affectedStat = affectedStat,
+            modifierType = modifierType,
+            value = value,
+            duration = duration,
+            effectPriority = effectPriority
+        });
+        Log.Info(this, $"Effect definition id '{definitionId}' added.");
+        return true;
+    }
+
+    private bool ValidateDefinitionId(string definitionId)
+    {
+        definitionId = definitionId?.Trim();
+
+        if (string.IsNullOrEmpty(definitionId))
+        {
+            Log.Error(this, "Effect definition has missing or empty.");
+            return false;
+        }
+
+        if (dataBase.ContainsKey(definitionId))
+        {
+            Log.Warning(this, $"Duplicate definition id. '{definitionId}'");
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool ValidateNumbericValue(float duration, int effectPriority)
+    {
+        if (duration < 0)
+        {
+            Log.Warning(this, $"Invalid duration value. '{duration}'");
+            return false;
+        }
+
+        if (effectPriority < 0)
+        {
+            Log.Warning(this, $"Invalid effect priority. '{effectPriority}'");
+            return false;
+        }
+
+        return true;
     }
 
 }

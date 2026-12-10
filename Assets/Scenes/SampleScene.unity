@@ -578,6 +578,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectDataBase
   dataBase: []
+  effectPool: []
 --- !u!4 &878002216
 Transform:
   m_ObjectHideFlags: 0
@@ -682,6 +683,7 @@ GameObject:
   - component: {fileID: 1126828323}
   - component: {fileID: 1126828325}
   - component: {fileID: 1126828324}
+  - component: {fileID: 1126828326}
   m_Layer: 0
   m_Name: Entity
   m_TagString: Untagged
@@ -719,7 +721,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c3cffb959e84a243aae965bd4d0f248, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  movement: {fileID: 0}
 --- !u!114 &1126828323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -774,6 +775,20 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &1126828326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126828319}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a92425008b00be04cb615d6601349e7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectManagerComponent
+  effectDataBase: {fileID: 0}
+  activeEffects: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

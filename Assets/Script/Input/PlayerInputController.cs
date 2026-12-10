@@ -1,3 +1,4 @@
+using Game.Constants;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -37,8 +38,16 @@ public class PlayerInputController : BaseBehaviour
         switch (context.action.name)
         {
             case "Move":
-                if (Entity.movement != null)
-                    Entity.movement.SetInputMovement(context.ReadValue<Vector2>());
+                if (Entity.Movement != null)
+                    Entity.Movement.SetInputMovement(context.ReadValue<Vector2>());
+                break;
+            case "Interact":
+                if (!context.performed)
+                    return;
+                Log.Info(this, "hiii");
+                if (Entity.EffectManager != null)
+                    Entity.EffectManager.AddEffect(EffectDefinitionIds.SpeedUp);
+
                 break;
         }
     }

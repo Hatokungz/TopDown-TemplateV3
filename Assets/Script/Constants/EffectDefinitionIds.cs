@@ -7,6 +7,7 @@ namespace Game.Constants
     public static class EffectDefinitionIds
     {
         public static readonly string CombatMovePenalty = "combat_movement_penalty";
+        public static readonly string SpeedUp = "speed_up";
 
         public static List<string> GetAllEffectId()
         {

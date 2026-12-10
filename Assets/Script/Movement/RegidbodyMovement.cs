@@ -19,9 +19,9 @@ public class RigidbodyMovement : BaseBehaviour
 
     private void UpdateVelocity()
     {
-        if (Entity.movement == null)
+        if (Entity.Movement == null)
             return;
 
-        rb.linearVelocity = Entity.movement.CurrentVelocity;
+        rb.linearVelocity = Entity.Movement.CurrentVelocity;
     }
 }

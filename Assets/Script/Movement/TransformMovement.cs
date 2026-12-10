@@ -9,9 +9,9 @@ public class TransformMovement : BaseBehaviour
 
     private void UpdateVelocity()
     {
-        if (Entity.movement == null)
+        if (Entity.Movement == null)
             return;
 
-        transform.position += (Vector3)Entity.movement.CurrentVelocity * Time.fixedDeltaTime;
+        transform.position += (Vector3)Entity.Movement.CurrentVelocity * Time.fixedDeltaTime;
     }
 }

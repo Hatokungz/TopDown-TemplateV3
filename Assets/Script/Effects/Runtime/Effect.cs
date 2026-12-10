@@ -4,7 +4,7 @@ using UnityEngine;
 [System.Serializable]
 public class Effect
 {
-    const float INFINITE_DURATION = -1;
+    const float INFINITE_DURATION = 0;
     static private int idCounter;
     private float elapsedTime;
 
@@ -16,7 +16,6 @@ public class Effect
     public float Value { get; private set; }
     public float Duration { get; private set; }
     public int EffectPriority { get; private set; }
-    public float RemainDuration => Mathf.Max(0, Duration - elapsedTime);
     public bool IsExpired => Duration > 0 && elapsedTime >= Duration;
     public bool IsInfinity => Duration == INFINITE_DURATION;
 
@@ -40,13 +39,26 @@ public class Effect
         EffectPriority = effectPriority;
     }
 
-    public bool Tick(float deltaTime)
+    internal Effect(EffectDefinition data)
     {
-        if (deltaTime <= 0 || IsInfinity)
-            return false;
+        DefinitionId = data.definitionId;
+        Id = ++idCounter;
+        EffectType = data.effectType;
+        AffectedStat = data.affectedStat;
+        ModifierType = data.modifierType;
+        Value = data.value;
+        Duration = data.duration;
+        EffectPriority = data.effectPriority;
+    }
 
-        elapsedTime += deltaTime;
-        return IsExpired;
+    public bool TryTick(float deltaTime)
+    {
+        if (deltaTime >= 0 && !IsInfinity && !IsExpired)
+        {
+            elapsedTime += deltaTime;
+        }
+
+        return !IsExpired;
     }
 
     public void RefreshDuration()

@@ -6,7 +6,16 @@
         <affectedStat>MovementSpeed</affectedStat>
         <modifierType>Cap</modifierType>
         <value>0.1</value>
-        <duration>-1</duration>
+        <duration>0</duration>
+        <effectPriority>0</effectPriority>
+    </effect>
+
+    <effect id="speed_up">
+        <effectType>Buff</effectType>
+        <affectedStat>MovementSpeed</affectedStat>
+        <modifierType>Multiplier</modifierType>
+        <value>0.2</value>
+        <duration>4</duration>
         <effectPriority>0</effectPriority>
     </effect>
 
