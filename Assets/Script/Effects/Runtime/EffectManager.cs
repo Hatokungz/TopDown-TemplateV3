@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,9 +11,8 @@ public class EffectManagerComponent : BaseBehaviour
     private readonly List<Effect> orderedEffects = new();
     private readonly List<int> expiredEffects = new();
 
-
-
     public IReadOnlyDictionary<int, Effect> ActiveEffects => activeEffects;
+    public event Action OnEffectChanges;
 
     private void Start()
     {
@@ -103,6 +103,7 @@ public class EffectManagerComponent : BaseBehaviour
         effectDataBase.EffectPool.Add(effect);
         activeEffects.Remove(id);
         orderedEffects.RemoveAll(_effect => _effect.Id == id);
+        TriggerEventEffectChanges();
     }
 
     private void AddEffect(Effect effect)
@@ -110,12 +111,16 @@ public class EffectManagerComponent : BaseBehaviour
         activeEffects.Add(effect.Id, effect);
         orderedEffects.Add(effect);
 
-        ReleaseOverloadEffect(effect);
+        if (!ReleaseOverloadEffect(effect))
+        {
+            TriggerEventEffectChanges();
+        }
     }
 
-    private void ReleaseOverloadEffect(Effect effect)
+    private bool ReleaseOverloadEffect(Effect effect)
     {
         int effectCount = 0;
+        bool releasedEffect = false;
         for (int i = orderedEffects.Count - 1; i >= 0; i--)
         {
             if (orderedEffects[i].DefinitionId != effect.DefinitionId)
@@ -125,8 +130,10 @@ public class EffectManagerComponent : BaseBehaviour
             if (effectCount > effect.Stack)
             {
                 ReleaseEffect(orderedEffects[i].Id);
+                releasedEffect = true;
             }
         }
+        return releasedEffect;
     }
 
     private bool TryGetEffect(string definitionId, out Effect effect)
@@ -163,6 +170,11 @@ public class EffectManagerComponent : BaseBehaviour
         effect = new Effect(data);
 
         return true;
+    }
+
+    private void TriggerEventEffectChanges()
+    {
+        OnEffectChanges?.Invoke();
     }
 
 }

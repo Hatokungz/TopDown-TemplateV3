@@ -4,8 +4,8 @@ public class MovementController : BaseBehaviour
 {
 
     const float MINIMUM_SPEED_POSSIBLE = 0f;
-    const float MAXIMUM_SPEED_POSSIBLE = 8f;
-    const float INITIAL_SPEED = 2f;
+    const float MAXIMUM_SPEED_POSSIBLE = 12f;
+    const float INITIAL_SPEED = 4f;
 
     [Header("Movement Settings")]
     [SerializeField] private bool canMove = true;
@@ -41,6 +41,9 @@ public class MovementController : BaseBehaviour
         CalculateTargetVelocity();
         CalculateVelocity();
     }
+
+    private void OnEnable() => SubscribeEvent();
+    private void OnDisable() => UnsubscribeEvent();
 
     public void SetInputMovement(Vector2 inputVelocity)
     {
@@ -109,6 +112,77 @@ public class MovementController : BaseBehaviour
     private float GetSmoothFactor(float rate, float deltaTime)
     {
         return 1f - Mathf.Exp(-rate * deltaTime);
+    }
+
+    private void SubscribeEvent()
+    {
+        if (Entity.EffectManager != null)
+        {
+            Entity.EffectManager.OnEffectChanges += HandleOnEffectChanges;
+        }
+    }
+
+    private void UnsubscribeEvent()
+    {
+        if (Entity.EffectManager != null)
+        {
+            Entity.EffectManager.OnEffectChanges -= HandleOnEffectChanges;
+        }
+    }
+
+    private void HandleOnEffectChanges()
+    {
+        CalculateTargetSpeed();
+    }
+
+    private void CalculateTargetSpeed()
+    {
+
+        if (Entity.EffectManager == null)
+            return;
+
+        float flat = 0;
+        float modifier = 1f;
+        float cap = MAXIMUM_SPEED_POSSIBLE;
+        float set = 0;
+
+        int currentPriority = int.MinValue;
+        bool hasSetModifierType = false;
+
+        foreach ((int _, Effect effect) in Entity.EffectManager.ActiveEffects)
+        {
+            if (effect.AffectedStat != AffectedStat.MovementSpeed)
+                continue;
+
+            switch (effect.ModifierType)
+            {
+                case ModifierType.FlatBonus:
+                    flat += effect.Value;
+                    break;
+
+                case ModifierType.Multiplier:
+                    modifier *= effect.Value;
+                    break;
+
+                case ModifierType.Cap:
+                    cap = effect.Value < cap ? effect.Value : cap;
+                    break;
+
+                case ModifierType.Set:
+                    if (currentPriority > effect.EffectPriority)
+                        continue;
+
+                    hasSetModifierType = true;
+                    set = effect.Value;
+                    currentPriority = effect.EffectPriority;
+                    break;
+            }
+        }
+
+        targetSpeed = hasSetModifierType ?
+        Mathf.Clamp(set, MINIMUM_SPEED_POSSIBLE, MAXIMUM_SPEED_POSSIBLE) :
+        Mathf.Clamp((baseSpeed * modifier) + flat / 100, MINIMUM_SPEED_POSSIBLE, cap);
+
     }
 
 }
