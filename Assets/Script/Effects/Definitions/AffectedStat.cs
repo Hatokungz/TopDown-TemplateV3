@@ -1,6 +1,5 @@
 public enum AffectedStat
 {
-    CurrentHealth,
-    MaximumSpeed,
+    Health,
     MovementSpeed,
 }
