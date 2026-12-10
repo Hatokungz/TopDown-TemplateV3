@@ -10,6 +10,7 @@ public class EffectDataBase : MonoBehaviour
 {
 
     const string EFFECT_FILE_NAME = "EffectDefinitions.xml";
+    const string REQUIRE = null;
 
     [Header("Effect Lists")]
     [SerializeField] private Dictionary<string, EffectDefinition> dataBase = new();
@@ -90,22 +91,22 @@ public class EffectDataBase : MonoBehaviour
 
     private bool TryRegisterEffectDefinition(XElement effect)
     {
-        string definitionId = ((string)effect.Attribute("id"))?.Trim();
+        string definitionId = GetValueText(effect.Attribute("id"));
 
         if (!ValidateDefinitionId(definitionId))
             return false;
 
         XElement modifier = effect.Element("modifier");
 
-        string effectTypeText = ((string)effect.Attribute("type"))?.Trim();
-        string priorityText = ((string)effect.Attribute("priority"))?.Trim();
+        string effectTypeText = GetValueText(effect.Attribute("type"));
+        string priorityText = GetValueText(effect.Attribute("priority"), "0");
 
-        string affectedStatText = ((string)modifier.Attribute("stat"))?.Trim();
-        string modifierTypeText = ((string)modifier.Attribute("type"))?.Trim();
-        string valueText = ((string)modifier.Attribute("value"))?.Trim();
+        string affectedStatText = GetValueText(modifier.Attribute("stat"));
+        string modifierTypeText = GetValueText(modifier.Attribute("type"));
+        string valueText = GetValueText(modifier.Attribute("value"));
 
-        string durationText = ((string)effect.Element("duration"))?.Trim();
-        string stackText = ((string)effect.Element("stack").Attribute("max"))?.Trim();
+        string durationText = GetValueText(effect.Element("duration"));
+        string stackText = GetValueText(effect.Element("stack").Attribute("max"));
 
         if (
             !EffectIds.Contains(definitionId) ||
@@ -169,6 +170,18 @@ public class EffectDataBase : MonoBehaviour
 
         return true;
     }
+
+    private string GetValueText(XAttribute attribute, string defaultText = null)
+    {
+        string text = ((string)attribute)?.Trim();
+        return string.IsNullOrEmpty(text) ? defaultText : text;
+    }
+    private string GetValueText(XElement element, string defaultText = null)
+    {
+        string text = ((string)element)?.Trim();
+        return string.IsNullOrEmpty(text) ? defaultText : text;
+    }
+
 
     private bool ValidateNumbericValue(float duration, int stack, int effectPriority)
     {

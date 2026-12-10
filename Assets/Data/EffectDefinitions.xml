@@ -2,8 +2,7 @@
 <effects>
 
     <effect id="combat_movement_penalty"
-        type="State"
-        priority="0">
+        type="State">
 
         <modifier stat="MovementSpeed"
             type="Cap"
@@ -15,8 +14,7 @@
     </effect>
 
     <effect id="speed_up"
-        type="Buff"
-        priority="0">
+        type="Buff">
 
         <modifier stat="MovementSpeed"
             type="Multiplier"
