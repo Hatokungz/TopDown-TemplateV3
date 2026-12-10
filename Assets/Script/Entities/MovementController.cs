@@ -35,6 +35,11 @@ public class MovementController : BaseBehaviour
         baseSpeed = initialSpeed;
     }
 
+    private void Start()
+    {
+        CalculateTargetSpeed();
+    }
+
     private void FixedUpdate()
     {
         CalculateSpeed();
@@ -66,7 +71,7 @@ public class MovementController : BaseBehaviour
         if (!canMove)
             return;
 
-        float desiredSpeed = IsMoving ? targetSpeed : baseSpeed;
+        float desiredSpeed = targetSpeed;
 
         float rate = currentSpeed > desiredSpeed ?
             decelerationForce : accelerationForce;
@@ -149,14 +154,16 @@ public class MovementController : BaseBehaviour
         int currentPriority = int.MinValue;
         bool hasSetModifierType = false;
 
-        foreach ((int _, Effect effect) in Entity.EffectManager.ActiveEffects)
+        for (int i = Entity.EffectManager.OrderedEffects.Count - 1; i >= 0; i--)
         {
+            Effect effect = Entity.EffectManager.OrderedEffects[i];
+
             if (effect.AffectedStat != AffectedStat.MovementSpeed)
                 continue;
 
             switch (effect.ModifierType)
             {
-                case ModifierType.FlatBonus:
+                case ModifierType.FlatAddition:
                     flat += effect.Value;
                     break;
 
@@ -165,7 +172,7 @@ public class MovementController : BaseBehaviour
                     break;
 
                 case ModifierType.Cap:
-                    cap = effect.Value < cap ? effect.Value : cap;
+                    cap = effect.Value < cap && effect.Value >= 0 ? effect.Value : cap;
                     break;
 
                 case ModifierType.Set:
@@ -179,9 +186,9 @@ public class MovementController : BaseBehaviour
             }
         }
 
-        targetSpeed = hasSetModifierType ?
-        Mathf.Clamp(set, MINIMUM_SPEED_POSSIBLE, MAXIMUM_SPEED_POSSIBLE) :
-        Mathf.Clamp((baseSpeed * modifier) + flat / 100, MINIMUM_SPEED_POSSIBLE, cap);
+        float resultSpeed = hasSetModifierType ? set : (baseSpeed * modifier) + flat / 100;
+
+        targetSpeed = Mathf.Clamp(resultSpeed, MINIMUM_SPEED_POSSIBLE, cap);
 
     }
 

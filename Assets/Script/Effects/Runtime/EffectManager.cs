@@ -10,8 +10,10 @@ public class EffectManagerComponent : BaseBehaviour
     private readonly Dictionary<int, Effect> activeEffects = new();
     private readonly List<Effect> orderedEffects = new();
     private readonly List<int> expiredEffects = new();
+    private int previousEffectCount = 0;
 
     public IReadOnlyDictionary<int, Effect> ActiveEffects => activeEffects;
+    public IReadOnlyList<Effect> OrderedEffects => orderedEffects;
     public event Action OnEffectChanges;
 
     private void Start()
@@ -27,9 +29,15 @@ public class EffectManagerComponent : BaseBehaviour
     {
         ProcessEffectDuration();
     }
+    private void LateUpdate()
+    {
+        TriggerEventEffectChanges();
+    }
 
     public void ApplyEffect(string definitionId)
     {
+        if (effectDataBase == null)
+            return;
 
         if (TryGetEffect(definitionId, out Effect reuseEffect))
         {
@@ -52,6 +60,8 @@ public class EffectManagerComponent : BaseBehaviour
 
     public void RemoveEffect(string definitionId)
     {
+        if (effectDataBase == null)
+            return;
 
         for (int i = 0; i < orderedEffects.Count; i++)
         {
@@ -103,7 +113,6 @@ public class EffectManagerComponent : BaseBehaviour
         effectDataBase.EffectPool.Add(effect);
         activeEffects.Remove(id);
         orderedEffects.RemoveAll(_effect => _effect.Id == id);
-        TriggerEventEffectChanges();
     }
 
     private void AddEffect(Effect effect)
@@ -111,10 +120,7 @@ public class EffectManagerComponent : BaseBehaviour
         activeEffects.Add(effect.Id, effect);
         orderedEffects.Add(effect);
 
-        if (!ReleaseOverloadEffect(effect))
-        {
-            TriggerEventEffectChanges();
-        }
+        ReleaseOverloadEffect(effect);
     }
 
     private bool ReleaseOverloadEffect(Effect effect)
@@ -174,7 +180,11 @@ public class EffectManagerComponent : BaseBehaviour
 
     private void TriggerEventEffectChanges()
     {
-        OnEffectChanges?.Invoke();
+        if (activeEffects.Count != previousEffectCount)
+        {
+            OnEffectChanges?.Invoke();
+            previousEffectCount = activeEffects.Count;
+        }
     }
 
 }

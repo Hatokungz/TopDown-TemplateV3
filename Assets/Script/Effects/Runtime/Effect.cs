@@ -55,7 +55,7 @@ public class Effect
         EffectPriority = data.effectPriority;
     }
 
-    public bool TryTick(float deltaTime)
+    internal bool TryTick(float deltaTime)
     {
         if (deltaTime >= 0 && !IsInfinity && !IsExpired)
         {
@@ -65,7 +65,7 @@ public class Effect
         return !IsExpired;
     }
 
-    public void RefreshDuration()
+    internal void RefreshDuration()
     {
         elapsedTime = 0;
     }

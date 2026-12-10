@@ -734,7 +734,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementController
   canMove: 1
-  initialSpeed: 2
+  initialSpeed: 4
 --- !u!114 &1126828324
 MonoBehaviour:
   m_ObjectHideFlags: 0

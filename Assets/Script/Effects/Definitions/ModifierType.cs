@@ -1,7 +1,7 @@
 public enum ModifierType
 {
     Multiplier,
-    FlatBonus,
+    FlatAddition,
     Cap,
     Set
 }
