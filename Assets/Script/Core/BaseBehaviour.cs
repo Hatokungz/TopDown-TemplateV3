@@ -11,4 +11,9 @@ public class BaseBehaviour : MonoBehaviour
         Entity = GetComponentInParent<EntityComponent>();
     }
 
+    protected void ResetEntity()
+    {
+        Entity = GetComponentInParent<EntityComponent>();
+    }
+
 }

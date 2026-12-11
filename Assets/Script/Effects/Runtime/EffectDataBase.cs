@@ -6,7 +6,7 @@ using System.Xml.Linq;
 using Game.Constants;
 using UnityEngine;
 
-public class EffectDataBase : MonoBehaviour
+public class EffectDataBase : BaseBehaviour
 {
 
     const string EFFECT_FILE_NAME = "EffectDefinitions.xml";
@@ -22,10 +22,12 @@ public class EffectDataBase : MonoBehaviour
     internal IReadOnlyDictionary<string, EffectDefinition> DataBase => dataBase;
     internal List<Effect> EffectPool => effectPool;
 
-    private void Awake()
+    protected override void Awake()
     {
         if (!InitializeSelf())
             return;
+
+        base.Awake();
 
         InitializeEffectDefinition();
     }
