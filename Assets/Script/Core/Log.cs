@@ -27,6 +27,11 @@ public static class Log
         Write("ERROR", context, methodName, message);
     }
 
+    public static void Ping()
+    {
+        Debug.LogWarning("!");
+    }
+
     private static void Write(
         string level,
         Object context,

@@ -23,6 +23,11 @@ public class GridManager : BaseBehaviour
         InitializeGrid();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
     private bool InitializeSelf()
     {
         if (Instance != null && Instance != this)
@@ -91,16 +96,24 @@ public class GridManager : BaseBehaviour
         if (TryGetGrid(x, y - 1, out GridCell down))
             neighborList.Add(down);
 
-        if (TryGetGrid(x + 1, y + 1, out GridCell rightUp))
+        if (TryGetGrid(x + 1, y + 1, out GridCell rightUp)
+            && right != null && up != null
+            && right.IsWalkable && up.IsWalkable)
             neighborList.Add(rightUp);
 
-        if (TryGetGrid(x - 1, y - 1, out GridCell leftDown))
+        if (TryGetGrid(x - 1, y - 1, out GridCell leftDown)
+            && left != null && down != null
+            && left.IsWalkable && down.IsWalkable)
             neighborList.Add(leftDown);
 
-        if (TryGetGrid(x - 1, y + 1, out GridCell leftUp))
+        if (TryGetGrid(x - 1, y + 1, out GridCell leftUp)
+            && left != null && up != null
+            && left.IsWalkable && up.IsWalkable)
             neighborList.Add(leftUp);
 
-        if (TryGetGrid(x + 1, y - 1, out GridCell rightDown))
+        if (TryGetGrid(x + 1, y - 1, out GridCell rightDown)
+            && right != null && down != null
+            && right.IsWalkable && down.IsWalkable)
             neighborList.Add(rightDown);
 
         return neighborList;
@@ -135,15 +148,11 @@ public class GridManager : BaseBehaviour
 
     private void InitializeGrid()
     {
-        grid = FindAnyObjectByType<Grid>();
+        if (grid == null)
+            grid = FindAnyObjectByType<Grid>();
 
-        Vector3 origin = new(
-            -width / 2f,
-            -height / 2f,
-            0f
-        );
-
-        grid.transform.position = origin;
+        if (width <= 0 || height <= 0)
+            return;
 
         cells = new GridCell[width, height];
 
@@ -151,41 +160,23 @@ public class GridManager : BaseBehaviour
         {
             for (int y = 0; y < height; y++)
             {
-                cells[x, y] = new GridCell(x, y);
+                cells[x, y] = new GridCell(
+                    x - width / 2,
+                    y - height / 2
+                );
             }
         }
+
+        Debug.Log($"Grid position: {grid.transform.position}");
+
+        TryGetGrid(-2, -2, out GridCell startCell);
+        TryGetGrid(0, 0, out GridCell originCell);
+        TryGetGrid(2, 2, out GridCell endCell);
+
+        Debug.Log($"Start world: {GetWorldPosition(startCell)}");
+        Debug.Log($"Origin world: {GetWorldPosition(originCell)}");
+        Debug.Log($"End world: {GetWorldPosition(endCell)}");
+
     }
-
-
-    private void OnDrawGizmos()
-    {
-        if (grid == null)
-            return;
-
-        Gizmos.color = Color.peachPuff;
-
-        for (int x = 0; x <= width; x++)
-        {
-            Vector3 start = grid.CellToWorld(
-                new Vector3Int(x, 0, 0));
-
-            Vector3 end = grid.CellToWorld(
-                new Vector3Int(x, height, 0));
-
-            Gizmos.DrawLine(start, end);
-        }
-
-        for (int y = 0; y <= height; y++)
-        {
-            Vector3 start = grid.CellToWorld(
-                new Vector3Int(0, y, 0));
-
-            Vector3 end = grid.CellToWorld(
-                new Vector3Int(width, y, 0));
-
-            Gizmos.DrawLine(start, end);
-        }
-    }
-
 
 }

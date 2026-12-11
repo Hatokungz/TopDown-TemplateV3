@@ -27,6 +27,11 @@ public class PathFinding : BaseBehaviour
         if (!gridManager.TryGetGrid(endX, endY, out GridCell endCell))
             return null;
 
+        if (!startCell.IsWalkable || !endCell.IsWalkable)
+            return null;
+
+
+
         openList.Clear();
         closeList.Clear();
 
@@ -34,12 +39,16 @@ public class PathFinding : BaseBehaviour
 
         for (int x = 0; x < gridManager.Width; x++)
         {
-            for (int y = 0; y > gridManager.Height; y++)
+            for (int y = 0; y < gridManager.Height; y++)
             {
-                if (!gridManager.TryGetGrid(x, y, out GridCell cell))
+                int gridX = x - gridManager.Width / 2;
+                int gridY = y - gridManager.Height / 2;
+
+                if (!gridManager.TryGetGrid(gridX, gridY, out GridCell cell))
                     continue;
 
                 cell.gCost = int.MaxValue;
+                cell.hCost = 0;
                 cell.CalculateFCost();
                 cell.CameFromCell = null;
             }
@@ -62,6 +71,7 @@ public class PathFinding : BaseBehaviour
 
             foreach (GridCell cell in gridManager.GetNeighborList(currentCell))
             {
+                if (!cell.IsWalkable) continue;
                 if (closeList.Contains(cell)) continue;
 
                 int tentativeGCost = currentCell.gCost + CalculateDistanceCost(currentCell, cell);
@@ -82,6 +92,11 @@ public class PathFinding : BaseBehaviour
 
     }
     public List<GridCell> FindPath(Vector3Int startPosition, Vector3Int endPosition)
+    {
+        return FindPath(startPosition.x, startPosition.y, endPosition.x, endPosition.y);
+    }
+
+    public List<GridCell> FindPath(Vector2Int startPosition, Vector2Int endPosition)
     {
         return FindPath(startPosition.x, startPosition.y, endPosition.x, endPosition.y);
     }
