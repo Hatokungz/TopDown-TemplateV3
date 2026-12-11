@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -27,10 +28,14 @@ public class Test : MonoBehaviour
                 : FindAnyObjectByType<GridManager>();
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        if (runOnStart)
-            RunPathTest();
+        if (!runOnStart)
+            yield break;
+
+        // Let other components finish their Start initialization first.
+        yield return null;
+        RunPathTest();
     }
 
     [ContextMenu("Run Path Test")]
